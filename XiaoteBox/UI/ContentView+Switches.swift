@@ -149,12 +149,8 @@ extension ContentView {
     private var additionalSwitchSection: some View {
         if engine.switchProfile == .localClone {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    P4SectionLabel(text: "标准固件 · 高级功能")
-                    Text("标准固件高级功能").font(.headline).foregroundStyle(Theme.text)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                .padding(.horizontal, 4)
+                P4SectionLabel(text: "标准固件 · 高级功能")
+                    .padding(.horizontal, 4)
                 P4TileGrid(items: Self.localCloneSwitchGroups) { group in
                     switchTile(group.main)
                 }
@@ -168,12 +164,8 @@ extension ContentView {
             }
         } else {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    P4SectionLabel(text: "V3固件 · 高级功能")
-                    Text("V3固件高级功能").font(.headline).foregroundStyle(Theme.text)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                .padding(.horizontal, 4)
+                P4SectionLabel(text: "V3固件 · 高级功能")
+                    .padding(.horizontal, 4)
                 P4TileGrid(items: Self.additionalSwitches) { item in
                     switchTile(item)
                 }
