@@ -69,7 +69,9 @@ extension ContentView {
                 }
                 .padding(AppLayout.cardInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.card))
+                .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.card))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).stroke(Theme.line, lineWidth: 1))
+                .shadow(color: Theme.lift, radius: Theme.liftRadius, x: 0, y: Theme.liftY)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("switches.header-card")
 
@@ -219,7 +221,9 @@ extension ContentView {
         }
         .padding(AppLayout.cardInset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.card))
+        .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.card))
+                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).stroke(Theme.line, lineWidth: 1))
+                .shadow(color: Theme.lift, radius: Theme.liftRadius, x: 0, y: Theme.liftY)
         .accessibilityIdentifier("switch-card-\(group.id)")
     }
 

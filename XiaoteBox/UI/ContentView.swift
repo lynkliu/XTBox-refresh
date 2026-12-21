@@ -176,6 +176,32 @@ struct ContentView: View {
             confirmMessage: "开启不限距离召唤后，仍需车辆本身具备召唤功能并全程保持目视监督。\n限封闭场地使用，确认开启吗？"))
     ]
 
+    /// 头部右侧版本标签：直接从包内 Info.plist 取，避免与构建号漂移。
+    private var versionTag: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "2.0"
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? "v\(short)" : "v\(short) (\(build))"
+    }
+
+    /// P4 底部导航外观：半透明白底 + 蓝色选中项 + 细分割线。
+    private func configureP4TabBar() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithDefaultBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
+        appearance.backgroundColor = UIColor(Theme.card).withAlphaComponent(0.86)
+        appearance.shadowColor = UIColor(Theme.line)
+        let item = appearance.stackedLayoutAppearance
+        item.normal.iconColor = UIColor(Theme.dim)
+        item.normal.titleTextAttributes = [.foregroundColor: UIColor(Theme.dim)]
+        item.selected.iconColor = UIColor(Theme.accent)
+        item.selected.titleTextAttributes = [.foregroundColor: UIColor(Theme.accent)]
+        UITabBar.appearance().standardAppearance = appearance
+        if #available(iOS 15.0, *) {
+            UITabBar.appearance().scrollEdgeAppearance = appearance
+        }
+    }
+
     init(initialTab: DockTab = .link) { _tab = State(initialValue: initialTab) }
 
     var body: some View {
@@ -187,6 +213,7 @@ struct ContentView: View {
         }
         .tint(Theme.accent)
         .overlay(alignment: .topLeading) { uiTestTypeSizeProbe }
+        .onAppear { configureP4TabBar() }
         .onAppear {
             guard !didLoad else { return }
             didLoad = true
@@ -301,13 +328,27 @@ struct ContentView: View {
     }
 
     private func pageHeader(_ current: DockTab) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(current.title).font(.title2.bold()).foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 8) {
+                Text("XIAOTE BOX")
+                    .font(.system(size: 11, weight: .semibold))
+                    .tracking(1.8)
+                    .foregroundStyle(Theme.dim)
+                Rectangle().fill(Theme.line).frame(width: 14, height: 1)
+                Text("P4")
+                    .font(.system(size: 11, weight: .semibold))
+                    .tracking(1.8)
+                    .foregroundStyle(Theme.accent)
                 Spacer(minLength: 8)
-                Text("Xiaote Box 2.0").font(.caption).foregroundStyle(Theme.dim)
+                Text(versionTag)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Theme.dim)
+                    .monospacedDigit()
             }
+            Text(current.title)
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .accessibilityAddTraits(.isHeader)
             ZStack(alignment: .leading) {
                 StatusLabel(text: ble.state.text, symbol: connectionSymbol, color: connectionColor)
                     .id(ble.state.text)
@@ -318,7 +359,7 @@ struct ContentView: View {
             .accessibilityIdentifier("connection.status")
         }
         .padding(.horizontal, AppLayout.pageInset)
-        .padding(.top, 12).padding(.bottom, 12)
+        .padding(.top, 8).padding(.bottom, 14)
         .frame(maxWidth: AppLayout.maximumWidth, alignment: .leading)
         .frame(maxWidth: .infinity)
     }
