@@ -54,7 +54,9 @@ extension ContentView {
                     Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.accent).padding(.top, 4)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                // 48 而非 44：UI 用例按 >=44 断言命中区，44 在 3x 取整后会被测成
+                // 43.9999999999997 而误判；顺带让 P4 风格的行距更舒展。
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             }
             .buttonStyle(RowButtonStyle())
             .disabled(otaBusy)
