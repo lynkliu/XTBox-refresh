@@ -75,10 +75,8 @@ extension ContentView {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("switches.header-card")
 
-                P4TileGrid {
-                    ForEach(Self.standardSwitchGroups) { group in
-                        switchTile(group.main)
-                    }
+                P4TileGrid(items: Self.standardSwitchGroups) { group in
+                    switchTile(group.main)
                 }
                 ForEach(Self.standardSwitchGroups.filter { !$0.additions.isEmpty }) { group in
                     additionsCard(group)
@@ -157,10 +155,8 @@ extension ContentView {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 4)
-                P4TileGrid {
-                    ForEach(Self.localCloneSwitchGroups) { group in
-                        switchTile(group.main)
-                    }
+                P4TileGrid(items: Self.localCloneSwitchGroups) { group in
+                    switchTile(group.main)
                 }
                 ForEach(Self.localCloneSwitchGroups.filter { !$0.additions.isEmpty }) { group in
                     additionsCard(group)
@@ -178,10 +174,8 @@ extension ContentView {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 4)
-                P4TileGrid {
-                    ForEach(Self.additionalSwitches) { item in
-                        switchTile(item)
-                    }
+                P4TileGrid(items: Self.additionalSwitches) { item in
+                    switchTile(item)
                 }
             }
         }

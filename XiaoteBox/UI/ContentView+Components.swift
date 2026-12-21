@@ -171,67 +171,31 @@ struct P4HeroKicker: View {
 
 /// 键值对：上小标下数值，对应 P4 的 fieldgrid 口径。
 /// 控制中心式磁贴网格：默认两列，xxLarge 及以上自动退单列。
-/// 用自定义 Layout 而不是 LazyVGrid —— 网格里每一项都要被立刻实例化，
-/// 否则滚出屏幕的磁贴在无障碍树里不存在，UI 用例按标识/文案断言会失败。
-struct P4TileGrid<Content: View>: View {
+/// 用 VStack + HStack 手工分行而不是 LazyVGrid —— 磁贴必须立即全部实例化，
+/// 否则滚出屏幕的磁贴不在无障碍树里，UI 用例按标识/文案断言会失败（iOS 15 起可用）。
+struct P4TileGrid<Item: Identifiable, Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    private let content: () -> Content
-    init(@ViewBuilder content: @escaping () -> Content) { self.content = content }
+    let items: [Item]
+    let content: (Item) -> Content
+
+    init(items: [Item], @ViewBuilder content: @escaping (Item) -> Content) {
+        self.items = items
+        self.content = content
+    }
 
     var body: some View {
         let columns = (typeSize.isAccessibilitySize || typeSize >= .xxLarge) ? 1 : 2
-        P4TileLayout(columns: columns, spacing: 12) { content() }
-    }
-}
-
-struct P4TileLayout: Layout {
-    var columns: Int
-    var spacing: CGFloat
-
-    private func columnWidth(total: CGFloat) -> CGFloat {
-        let gaps = spacing * CGFloat(max(columns - 1, 0))
-        return max((total - gaps) / CGFloat(max(columns, 1)), 0)
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 0
-        let colWidth = columnWidth(total: width)
-        var height: CGFloat = 0
-        var index = 0
-        while index < subviews.count {
-            var rowHeight: CGFloat = 0
-            for offset in 0..<columns where index + offset < subviews.count {
-                let size = subviews[index + offset]
-                    .sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
-                rowHeight = max(rowHeight, size.height)
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(stride(from: 0, to: items.count, by: columns)), id: \.self) { start in
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(Array(items[start..<min(start + columns, items.count)])) { item in
+                        content(item).frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                    if start + columns > items.count && columns > 1 {
+                        Color.clear.frame(maxWidth: .infinity)
+                    }
+                }
             }
-            height += rowHeight + (index == 0 ? 0 : spacing)
-            index += columns
-        }
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
-                       subviews: Subviews, cache: inout ()) {
-        let colWidth = columnWidth(total: bounds.width)
-        var y = bounds.minY
-        var index = 0
-        while index < subviews.count {
-            var rowHeight: CGFloat = 0
-            for offset in 0..<columns where index + offset < subviews.count {
-                let size = subviews[index + offset]
-                    .sizeThatFits(ProposedViewSize(width: colWidth, height: nil))
-                rowHeight = max(rowHeight, size.height)
-            }
-            for offset in 0..<columns where index + offset < subviews.count {
-                let x = bounds.minX + CGFloat(offset) * (colWidth + spacing)
-                subviews[index + offset].place(
-                    at: CGPoint(x: x, y: y),
-                    proposal: ProposedViewSize(width: colWidth, height: rowHeight)
-                )
-            }
-            y += rowHeight + spacing
-            index += columns
         }
     }
 }
