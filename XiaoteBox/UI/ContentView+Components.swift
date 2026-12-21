@@ -12,7 +12,8 @@ import UIKit
 // MARK: - Semantic appearance
 
 enum Theme {
-    // P4-CAN 设计令牌：浅色 #f3f6fa 底 / 白色面板 / #176bfa 主色；深色 #0d121b 底 / #191f2b 面板
+    // P4 固件 dashboard 令牌：浅色 #f3f3f1 暖底 / 白色卡片 / #171717 墨色 / #3478f6 主色
+    // 深色 #151515 底 / #202020 卡片 / #343434 线条；高对比沿用加深或提亮后的同色系
     private static func adaptive(_ light: UInt32, _ dark: UInt32,
                                  highLight: UInt32? = nil, highDark: UInt32? = nil) -> Color {
         Color(UIColor { traits in
@@ -26,26 +27,26 @@ enum Theme {
         })
     }
 
-    static let bg = adaptive(0xF3F6FA, 0x0D121B)
-    static let card = adaptive(0xFFFFFF, 0x191F2B)
-    static let card2 = adaptive(0xEDF1F6, 0x222A38)
-    static let line = adaptive(0xE9EDF3, 0x2B3547, highLight: 0x9BA7B9, highDark: 0x8A9AB5)
-    static let text = adaptive(0x131C2B, 0xF4F7FC, highLight: 0x000000, highDark: 0xFFFFFF)
-    static let textBody = adaptive(0x2B3A50, 0xD6DEEA, highLight: 0x000000, highDark: 0xFFFFFF)
-    static let dim = adaptive(0x6D7B91, 0x9AA9BF, highLight: 0x45536B, highDark: 0xCBD5E1)
-    static let accent = adaptive(0x176BFA, 0x4C8DFF, highLight: 0x0B4FD1, highDark: 0x9CC2FF)
-    static let button = Color(red: 23 / 255, green: 107 / 255, blue: 250 / 255)
-    static let soft = adaptive(0xEAF2FF, 0x17243C)
-    static let ok = adaptive(0x0CAD79, 0x35D39A)
-    static let okBg = adaptive(0xE8F8F1, 0x10261F)
-    static let warn = adaptive(0xEC852E, 0xF2A45C)
-    static let warnBg = adaptive(0xFDF1E5, 0x2A1F12)
-    static let err = adaptive(0xE2454D, 0xFF7A80)
-    static let errBg = adaptive(0xFDECEE, 0x2B1619)
-    static let purple = adaptive(0x8563ED, 0xA98CFF)
-    /// P4 panelHero：浅色模式下也保持深色面板，深色模式再压暗一档。
-    static let heroTop = adaptive(0x1A2634, 0x1C2431)
-    static let heroBottom = adaptive(0x0E1520, 0x0B1017)
+    static let bg = adaptive(0xF3F3F1, 0x151515)
+    static let card = adaptive(0xFFFFFF, 0x202020)
+    static let card2 = adaptive(0xE9E9E3, 0x2A2A2A)
+    static let line = adaptive(0xDEDED9, 0x343434, highLight: 0x8F8F88, highDark: 0x8A8A84)
+    static let text = adaptive(0x171717, 0xF2F2F0, highLight: 0x000000, highDark: 0xFFFFFF)
+    static let textBody = adaptive(0x3C3C3A, 0xD5D5D1, highLight: 0x000000, highDark: 0xFFFFFF)
+    static let dim = adaptive(0x777777, 0xA2A29D, highLight: 0x4A4A46, highDark: 0xC9C9C4)
+    static let accent = adaptive(0x3478F6, 0x6C9CFF, highLight: 0x1B54C4, highDark: 0xA8C6FF)
+    static let button = Color(red: 52 / 255, green: 120 / 255, blue: 246 / 255)
+    static let soft = adaptive(0xEFEFEA, 0x2A2A2A)
+    static let ok = adaptive(0x278353, 0x35C08A)
+    static let okBg = adaptive(0xE8F2EC, 0x12241A)
+    static let warn = adaptive(0xAD7719, 0xE0A94A)
+    static let warnBg = adaptive(0xF8F0E1, 0x2A2214)
+    static let err = adaptive(0xC8423A, 0xF07A72)
+    static let errBg = adaptive(0xF8E8E6, 0x2B1614)
+    static let purple = adaptive(0x7A5FD0, 0xB49CFF)
+    /// P4 panelHero：浅色模式下也保持深色暖面板，深色模式再压暗一档。
+    static let heroTop = adaptive(0x2B2B29, 0x232322)
+    static let heroBottom = adaptive(0x141413, 0x121211)
 
     /// P4 面板投影：0 3px 12px rgba(51,81,130,.05)
     static let lift = Color.black.opacity(0.05)
