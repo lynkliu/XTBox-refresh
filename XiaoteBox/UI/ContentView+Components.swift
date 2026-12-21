@@ -43,6 +43,9 @@ enum Theme {
     static let err = adaptive(0xE2454D, 0xFF7A80)
     static let errBg = adaptive(0xFDECEE, 0x2B1619)
     static let purple = adaptive(0x8563ED, 0xA98CFF)
+    /// P4 panelHero：浅色模式下也保持深色面板，深色模式再压暗一档。
+    static let heroTop = adaptive(0x1A2634, 0x1C2431)
+    static let heroBottom = adaptive(0x0E1520, 0x0B1017)
 
     /// P4 面板投影：0 3px 12px rgba(51,81,130,.05)
     static let lift = Color.black.opacity(0.05)
@@ -113,6 +116,165 @@ struct Card<Content: View>: View {
                 .background(Capsule().fill(Theme.card2))
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+// MARK: - P4 仪表盘组件
+
+/// P4 的分区小标：小字、灰、略加字距。
+struct P4SectionLabel: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12, weight: .semibold))
+            .tracking(0.8)
+            .foregroundStyle(Theme.dim)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// P4 的深色英雄面板（panelHero）：用来承载「当前主体状态」，浅色模式下也是深底。
+struct P4Hero<Content: View>: View {
+    private let content: () -> Content
+    init(@ViewBuilder content: @escaping () -> Content) { self.content = content }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16, content: content)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(LinearGradient(colors: [Theme.heroTop, Theme.heroBottom],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(Color.white.opacity(0.10), lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.16), radius: 18, x: 0, y: 10)
+    }
+}
+
+/// 英雄面板顶部小标：白字、低透明度、加字距。
+struct P4HeroKicker: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 11, weight: .semibold))
+            .tracking(1.6)
+            .foregroundStyle(Color.white.opacity(0.55))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// 键值对：上小标下数值，对应 P4 的 fieldgrid 口径。
+struct P4Metric: View {
+    let label: String
+    let value: String
+    var onDark = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(onDark ? Color.white.opacity(0.55) : Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(value)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(onDark ? Color.white : Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .monospacedDigit()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 两列键值网格，窄屏或超大字号时自动退回单列。
+struct P4MetricGrid<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let content: () -> Content
+    init(@ViewBuilder content: @escaping () -> Content) { self.content = content }
+
+    var body: some View {
+        let columns = typeSize >= .xxxLarge
+            ? [GridItem(.flexible(), alignment: .leading)]
+            : [GridItem(.flexible(), spacing: 12, alignment: .leading),
+               GridItem(.flexible(), spacing: 12, alignment: .leading)]
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 14, content: content)
+    }
+}
+
+/// 刷写进度环（P4 的圆环口径），中心显示百分比。
+struct P4ProgressRing: View {
+    let progress: Double
+    var size: CGFloat = 46
+    var body: some View {
+        let clamped = min(max(progress, 0), 1)
+        ZStack {
+            Circle().stroke(Theme.line, lineWidth: 5)
+            Circle()
+                .trim(from: 0, to: clamped <= 0 ? 0.001 : clamped)
+                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Text("\(Int((clamped * 100).rounded()))%")
+                .font(.system(size: 11, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.text)
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("固件刷写进度")
+        .accessibilityValue("\(Int((clamped * 100).rounded()))%")
+    }
+}
+
+/// 英雄面板内的主按钮：白底深字，对应 P4 深色面板上的主操作。
+struct P4HeroPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(enabled ? Theme.heroBottom : Color.white.opacity(0.45))
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .padding(.horizontal, 14).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+                .fill(enabled ? Color.white : Color.white.opacity(0.16)))
+            .opacity(configuration.isPressed ? 0.92 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .contentShape(Rectangle())
+    }
+}
+
+/// 英雄面板内的次按钮：半透明白底 + 白字。
+struct P4HeroSecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Color.white.opacity(enabled ? 0.92 : 0.4))
+            .frame(maxWidth: .infinity, minHeight: AppLayout.minimumHitSize)
+            .padding(.horizontal, 12).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+                .fill(Color.white.opacity(configuration.isPressed && enabled ? 0.22 : 0.12)))
+            .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+                .stroke(Color.white.opacity(0.14), lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.86 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .contentShape(Rectangle())
+    }
+}
+
+/// 发丝分割线：卡片内行与行之间的 P4 口径分隔。
+struct P4Hairline: View {
+    var body: some View {
+        Rectangle().fill(Theme.line).frame(height: 1)
     }
 }
 

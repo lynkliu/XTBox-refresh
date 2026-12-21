@@ -146,18 +146,24 @@ extension ContentView {
     private var additionalSwitchSection: some View {
         if engine.switchProfile == .localClone {
             VStack(alignment: .leading, spacing: 12) {
-                Text("标准固件高级功能").font(.headline).foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4)
+                VStack(alignment: .leading, spacing: 4) {
+                    P4SectionLabel(text: "标准固件 · 高级功能")
+                    Text("标准固件高级功能").font(.headline).foregroundStyle(Theme.text)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .padding(.horizontal, 4)
                 ForEach(Self.localCloneSwitchGroups) { group in
                     switchCard(group)
                 }
             }
         } else {
             VStack(alignment: .leading, spacing: 12) {
-                Text("V3固件高级功能").font(.headline).foregroundStyle(Theme.text)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4)
+                VStack(alignment: .leading, spacing: 4) {
+                    P4SectionLabel(text: "V3固件 · 高级功能")
+                    Text("V3固件高级功能").font(.headline).foregroundStyle(Theme.text)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .padding(.horizontal, 4)
                 ForEach(Self.additionalSwitches) { item in
                     switchCard(SwitchGroup(main: item))
                 }
@@ -203,7 +209,7 @@ extension ContentView {
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(group.additions) { item in
                         VStack(alignment: .leading, spacing: 12) {
-                            Divider().overlay(Theme.line)
+                            P4Hairline()
                             switchRow(item, isAdditional: true)
                         }
                     }

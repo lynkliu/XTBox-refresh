@@ -63,6 +63,13 @@ extension ContentView {
             .accessibilityLabel(firmware.map { "当前固件：\($0.url?.lastPathComponent ?? $0.id)，\(fwRowText($0).title)" } ?? "选择固件")
             .accessibilityHint("打开内置固件和本机文件列表")
             .accessibilityIdentifier("firmware.trigger.selection")
+            P4Hairline()
+            P4MetricGrid {
+                P4Metric(label: "分组", value: firmware.map { fwGroupTitle($0) } ?? "未选择")
+                P4Metric(label: "大小", value: firmware.map { "\($0.size.formatted()) 字节" } ?? "—")
+                P4Metric(label: "预检", value: firmware == nil ? "待选择" : (result.ok ? "通过" : "未通过"))
+                P4Metric(label: "刷写", value: otaStatusText)
+            }
         }
     }
 
@@ -113,9 +120,23 @@ extension ContentView {
                 .accessibilityIdentifier("firmware.recover")
             }
             if otaBusy {
-                ProgressView(value: engine.otaProgress).tint(Theme.accent)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: engine.otaProgress)
-                    .accessibilityLabel("固件刷写进度")
+                HStack(spacing: 14) {
+                    P4ProgressRing(progress: engine.otaProgress)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: engine.otaProgress)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(otaStatusText)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                            .monospacedDigit()
+                        Text("刷写期间请保持前台，盒子重启后会自动重连。")
+                            .font(.footnote).foregroundStyle(Theme.dim)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+                    .fill(Theme.card2))
             }
             Toggle(isOn: $flashAgree) {
                 Text("我已核对固件与车辆适配，知晓中途断电需要重新恢复固件。")

@@ -24,31 +24,80 @@ extension ContentView {
         }
     }
 
+    /// 英雄面板主标题：已连接时显示盒子名，其余显示状态。
+    private var heroTitle: String {
+        if ble.state == .ready {
+            return ble.deviceName.isEmpty ? "盒子已连接" : ble.deviceName
+        }
+        switch ble.state {
+        case .scanning: return "正在搜索盒子"
+        case .connecting, .discovering: return "正在连接"
+        case .bluetoothOff: return "蓝牙未打开"
+        case .unauthorized: return "蓝牙权限未开"
+        case .unsupported: return "本机不支持 BLE"
+        case .failed: return "连接失败"
+        case .idle: return "盒子未连接"
+        case .ready: return "盒子已连接"
+        }
+    }
+
+    private var heroStatusPill: some View {
+        HStack(spacing: 6) {
+            Circle().fill(connectionColor).frame(width: 7, height: 7)
+            Text(ble.state.text)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.86))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(Capsule().fill(Color.white.opacity(0.10)))
+        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+    }
+
     var linkSection: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                Card(title: "连接盒子") {
-                    Text(linkHint).font(.callout).foregroundStyle(Theme.textBody)
+            VStack(spacing: 18) {
+                P4Hero {
+                    HStack(alignment: .center, spacing: 8) {
+                        P4HeroKicker(text: "小特盒子 · 连接")
+                        Spacer(minLength: 8)
+                        heroStatusPill
+                    }
+                    Text(heroTitle)
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(Color.white)
                         .fixedSize(horizontal: false, vertical: true)
-                    if ble.state == .ready {
-                        detailRow("设备", value: ble.deviceName.isEmpty ? "—" : ble.deviceName)
-                        detailRow("固件版本", value: ble.firmwareVersion.isEmpty ? "未读取" : ble.firmwareVersion)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(linkHint)
+                        .font(.footnote)
+                        .foregroundStyle(Color.white.opacity(0.72))
+                        .fixedSize(horizontal: false, vertical: true)
+                    P4MetricGrid {
+                        P4Metric(label: "设备",
+                                 value: ble.state == .ready && !ble.deviceName.isEmpty ? ble.deviceName : "—",
+                                 onDark: true)
+                        P4Metric(label: "固件版本",
+                                 value: ble.firmwareVersion.isEmpty ? "未读取" : ble.firmwareVersion,
+                                 onDark: true)
+                        P4Metric(label: "开关方案",
+                                 value: engine.switchProfile.title,
+                                 onDark: true)
                     }
                     Button { ble.startScan() } label: {
                         HStack(spacing: 8) {
-                            if connectionBusy { ProgressView().tint(.white) }
+                            if connectionBusy { ProgressView().tint(Theme.heroBottom) }
                             Text(connectionBusy ? ble.state.text : "搜索并自动连接")
                         }
                     }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .buttonStyle(P4HeroPrimaryButtonStyle())
                     .disabled(connectionBusy || ble.state == .ready || otaBusy)
                     .accessibilityIdentifier("connection.search")
                     if ble.state == .unauthorized {
                         Button("打开系统设置") {
                             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                        }.buttonStyle(SecondaryButtonStyle())
+                        }.buttonStyle(P4HeroSecondaryButtonStyle())
                     }
-                    adaptiveActions {
+                    heroActions {
                         Button(connectionBusy ? "取消连接" : "断开连接") { ble.disconnect() }
                             .disabled((ble.state != .ready && !connectionBusy) || otaBusy)
                         Button(engine.isReading ? "正在刷新…" : "刷新状态") {
@@ -79,6 +128,15 @@ extension ContentView {
         }
         .font(.callout).foregroundStyle(Theme.textBody)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// 英雄面板内的并排次操作：大字号竖排，否则横排。
+    @ViewBuilder func heroActions<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 8, content: content).buttonStyle(P4HeroSecondaryButtonStyle())
+        } else {
+            HStack(spacing: 8, content: content).buttonStyle(P4HeroSecondaryButtonStyle())
+        }
     }
 
     @ViewBuilder func adaptiveActions<Content: View>(@ViewBuilder content: () -> Content) -> some View {
