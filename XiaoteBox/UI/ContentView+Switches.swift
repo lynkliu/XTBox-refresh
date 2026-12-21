@@ -75,8 +75,13 @@ extension ContentView {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("switches.header-card")
 
-                ForEach(Self.standardSwitchGroups) { group in
-                    switchCard(group)
+                P4TileGrid {
+                    ForEach(Self.standardSwitchGroups) { group in
+                        switchTile(group.main)
+                    }
+                }
+                ForEach(Self.standardSwitchGroups.filter { !$0.additions.isEmpty }) { group in
+                    additionsCard(group)
                 }
                 additionalSwitchSection
                 Text(engine.switchProfile == .localClone
@@ -152,9 +157,18 @@ extension ContentView {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 4)
-                ForEach(Self.localCloneSwitchGroups) { group in
-                    switchCard(group)
+                P4TileGrid {
+                    ForEach(Self.localCloneSwitchGroups) { group in
+                        switchTile(group.main)
+                    }
                 }
+                ForEach(Self.localCloneSwitchGroups.filter { !$0.additions.isEmpty }) { group in
+                    additionsCard(group)
+                }
+                Text("附加设置分别保存，切换时仅修改当前项。")
+                    .font(.footnote).foregroundStyle(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
             }
         } else {
             VStack(alignment: .leading, spacing: 12) {
@@ -164,8 +178,10 @@ extension ContentView {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 4)
-                ForEach(Self.additionalSwitches) { item in
-                    switchCard(SwitchGroup(main: item))
+                P4TileGrid {
+                    ForEach(Self.additionalSwitches) { item in
+                        switchTile(item)
+                    }
                 }
             }
         }
@@ -202,35 +218,78 @@ extension ContentView {
         .accessibilityIdentifier("switch-all-off")
     }
 
-    private func switchCard(_ group: SwitchGroup) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            switchRow(group.main)
-            if !group.additions.isEmpty {
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(group.additions) { item in
-                        VStack(alignment: .leading, spacing: 12) {
-                            P4Hairline()
-                            switchRow(item, isAdditional: true)
-                        }
-                    }
-                }
-                .padding(.leading, 12)
-                .overlay(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 1).fill(Theme.line).frame(width: 2)
-                        .accessibilityHidden(true)
-                }
-                .padding(.leading, typeSize.isAccessibilitySize ? 4 : 8)
-                Text("附加设置分别保存，切换时仅修改当前项。")
-                    .font(.footnote).foregroundStyle(Theme.dim)
+    /// 控制中心式磁贴：标题 + 实验性标记 + 说明（全文，不截断）+ 开关。
+    private func switchTile(_ item: SwitchItem) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(item.label)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
                     .fixedSize(horizontal: false, vertical: true)
+                if item.experimental {
+                    Text("实验性")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.warn)
+                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .background(Capsule().fill(Theme.warnBg))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text(tileDescription(item))
+                .font(.system(size: 12)).foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            if let tip = item.inlineTip {
+                Text(tip)
+                    .font(.system(size: 11)).foregroundStyle(Theme.dim.opacity(0.92))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if engine.switchProfile == .localClone
+                && engine.localCloneCapability(item.id) == .unsupported {
+                StatusLabel(text: "需内测固件", symbol: "info.circle", color: Theme.dim)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                switchControl(item)
+            }
+            feedbackView(engine.switchFeedback[item.id] ?? .idle,
+                         identifier: "switch-feedback-\(item.id)",
+                         haptics: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .shadow(color: Theme.lift, radius: Theme.liftRadius, x: 0, y: Theme.liftY)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("switch-card-\(item.id)")
+    }
+
+    private func tileDescription(_ item: SwitchItem) -> String {
+        engine.switchProfile == .localClone
+            ? (item.localCloneDescription ?? item.description) : item.description
+    }
+
+    /// 主开关的附加设置：仍然走整行布局，保留「附加设置」层级与逐项保存语义。
+    private func additionsCard(_ group: SwitchGroup) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                P4SectionLabel(text: "\(group.main.label) · 附加设置")
+            }
+            ForEach(group.additions) { item in
+                VStack(alignment: .leading, spacing: 12) {
+                    P4Hairline()
+                    switchRow(item, isAdditional: false)
+                }
             }
         }
         .padding(AppLayout.cardInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Theme.card))
-                .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).stroke(Theme.line, lineWidth: 1))
-                .shadow(color: Theme.lift, radius: Theme.liftRadius, x: 0, y: Theme.liftY)
-        .accessibilityIdentifier("switch-card-\(group.id)")
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .shadow(color: Theme.lift, radius: Theme.liftRadius, x: 0, y: Theme.liftY)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("switch-additions-\(group.id)")
     }
 
     private func switchRow(_ item: SwitchItem, isAdditional: Bool = false) -> some View {

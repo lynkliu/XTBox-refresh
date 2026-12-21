@@ -170,6 +170,21 @@ struct P4HeroKicker: View {
 }
 
 /// 键值对：上小标下数值，对应 P4 的 fieldgrid 口径。
+/// 控制中心式磁贴网格：默认两列，大字号自动退单列。
+struct P4TileGrid<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let content: () -> Content
+    init(@ViewBuilder content: @escaping () -> Content) { self.content = content }
+
+    var body: some View {
+        let columns = typeSize.isAccessibilitySize || typeSize >= .xxLarge
+            ? [GridItem(.flexible(), alignment: .leading)]
+            : [GridItem(.flexible(), spacing: 12, alignment: .leading),
+               GridItem(.flexible(), spacing: 12, alignment: .leading)]
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 12, content: content)
+    }
+}
+
 struct P4Metric: View {
     let label: String
     let value: String
