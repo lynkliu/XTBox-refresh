@@ -372,7 +372,7 @@ struct ContentView: View {
         default: return "exclamationmark.triangle.fill"
         }
     }
-    private var connectionColor: Color {
+    var connectionColor: Color {
         switch ble.state {
         case .ready: return Theme.ok
         case .scanning, .connecting, .discovering: return Theme.accent
