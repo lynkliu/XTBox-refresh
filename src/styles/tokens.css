@@ -1,0 +1,136 @@
+/* 由 web/tools/gen_tokens.py 从 XiaoteBox/UI/ContentView+Components.swift 生成，勿手改。
+   Theme 的每个语义色有明/暗/明-高对比/暗-高对比四种取值，这里映射成 CSS 变量。 */
+
+:root {
+  --xt-bg: #F3F3F1;
+  --xt-card: #FFFFFF;
+  --xt-card2: #E9E9E3;
+  --xt-line: #DEDED9;
+  --xt-text: #171717;
+  --xt-text-body: #3C3C3A;
+  --xt-dim: #777777;
+  --xt-accent: #3478F6;
+  --xt-soft: #EFEFEA;
+  --xt-ok: #278353;
+  --xt-ok-bg: #E8F2EC;
+  --xt-warn: #AD7719;
+  --xt-warn-bg: #F8F0E1;
+  --xt-err: #C8423A;
+  --xt-err-bg: #F8E8E6;
+  --xt-purple: #7A5FD0;
+  --xt-hero-top: #2B2B29;
+  --xt-hero-bottom: #141413;
+  --xt-button: #3478F6;
+  --xt-on-primary: #FFFFFF;
+  --xt-lift-radius: 12px;
+  --xt-lift-y: 3px;
+  --xt-card-radius: 18px;
+  --xt-control-radius: 14px;
+  --xt-page-inset: 20px;
+  --xt-card-inset: 18px;
+  --xt-maximum-width: 760px;
+  --xt-minimum-hit-size: 44px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --xt-bg: #151515;
+    --xt-card: #202020;
+    --xt-card2: #2A2A2A;
+    --xt-line: #343434;
+    --xt-text: #F2F2F0;
+    --xt-text-body: #D5D5D1;
+    --xt-dim: #A2A29D;
+    --xt-accent: #6C9CFF;
+    --xt-soft: #2A2A2A;
+    --xt-ok: #35C08A;
+    --xt-ok-bg: #12241A;
+    --xt-warn: #E0A94A;
+    --xt-warn-bg: #2A2214;
+    --xt-err: #F07A72;
+    --xt-err-bg: #2B1614;
+    --xt-purple: #B49CFF;
+    --xt-hero-top: #232322;
+    --xt-hero-bottom: #121211;
+    --xt-button: #3478F6;
+    --xt-on-primary: #FFFFFF;
+    --xt-lift-radius: 12px;
+    --xt-lift-y: 3px;
+    --xt-card-radius: 18px;
+    --xt-control-radius: 14px;
+    --xt-page-inset: 20px;
+    --xt-card-inset: 18px;
+    --xt-maximum-width: 760px;
+    --xt-minimum-hit-size: 44px;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --xt-bg: #F3F3F1;
+    --xt-card: #FFFFFF;
+    --xt-card2: #E9E9E3;
+    --xt-line: #8F8F88;
+    --xt-text: #000000;
+    --xt-text-body: #000000;
+    --xt-dim: #4A4A46;
+    --xt-accent: #1B54C4;
+    --xt-soft: #EFEFEA;
+    --xt-ok: #278353;
+    --xt-ok-bg: #E8F2EC;
+    --xt-warn: #AD7719;
+    --xt-warn-bg: #F8F0E1;
+    --xt-err: #C8423A;
+    --xt-err-bg: #F8E8E6;
+    --xt-purple: #7A5FD0;
+    --xt-hero-top: #2B2B29;
+    --xt-hero-bottom: #141413;
+    --xt-button: #3478F6;
+    --xt-on-primary: #FFFFFF;
+    --xt-lift-radius: 12px;
+    --xt-lift-y: 3px;
+    --xt-card-radius: 18px;
+    --xt-control-radius: 14px;
+    --xt-page-inset: 20px;
+    --xt-card-inset: 18px;
+    --xt-maximum-width: 760px;
+    --xt-minimum-hit-size: 44px;
+    color-scheme: light;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --xt-bg: #151515;
+    --xt-card: #202020;
+    --xt-card2: #2A2A2A;
+    --xt-line: #8A8A84;
+    --xt-text: #FFFFFF;
+    --xt-text-body: #FFFFFF;
+    --xt-dim: #C9C9C4;
+    --xt-accent: #A8C6FF;
+    --xt-soft: #2A2A2A;
+    --xt-ok: #35C08A;
+    --xt-ok-bg: #12241A;
+    --xt-warn: #E0A94A;
+    --xt-warn-bg: #2A2214;
+    --xt-err: #F07A72;
+    --xt-err-bg: #2B1614;
+    --xt-purple: #B49CFF;
+    --xt-hero-top: #232322;
+    --xt-hero-bottom: #121211;
+    --xt-button: #3478F6;
+    --xt-on-primary: #FFFFFF;
+    --xt-lift-radius: 12px;
+    --xt-lift-y: 3px;
+    --xt-card-radius: 18px;
+    --xt-control-radius: 14px;
+    --xt-page-inset: 20px;
+    --xt-card-inset: 18px;
+    --xt-maximum-width: 760px;
+    --xt-minimum-hit-size: 44px;
+    color-scheme: dark;
+  }
+}

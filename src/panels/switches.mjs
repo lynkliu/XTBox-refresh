@@ -1,0 +1,335 @@
+// web/src/panels/switches.mjs —— 「辅助功能开关」面板。
+// 移植自 XiaoteBox/UI/ContentView+Switches.swift：
+//   方案切换器 → 头卡（读取 / 全部关闭）→ 基础开关卡 → 方案专属高级功能卡。
+// 数据一律来自 ctx.state；写操作只经 ctx.act。
+
+import {
+  SWITCH_PROFILES,
+  DEFAULT_SWITCH_PROFILE,
+  profileTitle,
+  EXT_FLAG,
+  LOCAL_FLAG_MAP,
+  localSupportsExt,
+} from '../data.mjs';
+import {
+  isSwitchRecognized,
+  isSwitchOnState,
+  isLocalSwitchUnsupported,
+  recognizedSwitchMask,
+} from '../state.mjs';
+
+export const id = 'switches';
+
+const GROUP_TITLES = {
+  AP_293: '转向灯变道',
+  TLSSC_3FD: '红绿灯与高速',
+  DND: '辅助提醒处理',
+};
+
+const CHANNEL_LABELS = {
+  v5: 'v5 通道',
+  covert: '隐藏通道',
+  legacy: '旧版通道',
+};
+
+const OTA_BUSY_STATES = ['entering', 'flashing', 'verifying', 'rebooting'];
+
+function otaBusy(state) {
+  return !!(state && state.ota && OTA_BUSY_STATES.includes(state.ota.state));
+}
+
+function switchBusy(state) {
+  const sw = (state && state.switches) || {};
+  return otaBusy(state) || !!sw.isReading || !!sw.pendingSwitch || !!sw.allOffBusy;
+}
+
+function isReady(state) {
+  return state.connection.status === 'ready';
+}
+
+function profileOf(state) {
+  return (state.switches && state.switches.profile) || DEFAULT_SWITCH_PROFILE;
+}
+
+function switchItemForProfile(item, profile) {
+  if (profile === 'localClone' && item.localCloneDescription) {
+    return { ...item, description: item.localCloneDescription };
+  }
+  return item;
+}
+
+/** 前置依赖：GOG / GOG_GATE 需要红绿灯自动启停（TLSSC_3FD）已开 */
+function gateClosed(state, itemId, flag) {
+  if (itemId !== 'GOG' && itemId !== 'GOG_GATE') return false;
+  return !(state.switches.intentFlags & (flag.TLSSC_3FD || 0));
+}
+
+function stateBadge(h, state) {
+  const sw = state.switches;
+  let kind = 'dim';
+  let text = '未连接';
+  if (!isReady(state)) {
+    kind = 'dim';
+    text = '未连接';
+  } else if (sw.isReading) {
+    kind = 'accent';
+    text = sw.readStage || '正在读取';
+  } else if (!sw.channel || sw.channel === 'none') {
+    kind = 'warn';
+    text = '未读到开关状态';
+  } else {
+    kind = 'accent';
+    text = CHANNEL_LABELS[sw.channel] || '已读到开关状态';
+  }
+  return h.status({ kind, text, testid: 'switch-state-badge' });
+}
+
+/** 单行开关（含实验性徽章、说明、内联提示与能力提示） */
+function switchRowHtml(ctx, item, ready) {
+  const h = ctx.h;
+  const state = ctx.state;
+  const sw = state.switches;
+  const profile = profileOf(state);
+  const effective = switchItemForProfile(item, profile);
+  const checked = isSwitchOnState(state, item.id);
+  const recognized = isSwitchRecognized(state, item.id);
+  const disabled =
+    !ready ||
+    switchBusy(state) ||
+    !recognized ||
+    sw.pendingSwitch === item.id ||
+    gateClosed(state, item.id, ctx.flag);
+  const badge = item.experimental
+    ? `<div class="btn-row"><span class="badge">实验性</span></div>`
+    : '';
+  const row = h.switchRow({ item: effective, checked, disabled, testid: `feature-switch-${item.id}` });
+  const tips = [];
+  if (item.inlineTip) tips.push(`<p class="muted">${h.esc(item.inlineTip)}</p>`);
+  if (profile === 'localClone' && isLocalSwitchUnsupported(state, item.id)) {
+    tips.push(h.note('需内测固件', 'warn'));
+  }
+  return `${badge}${row}${tips.join('')}`;
+}
+
+function busyNotes(ctx) {
+  const h = ctx.h;
+  const sw = ctx.state.switches;
+  const out = [];
+  if (sw.isReading) out.push(h.note(sw.readStage || '正在读取开关状态'));
+  if (sw.allOffBusy) out.push(h.note('正在关闭全部开关…'));
+  if (sw.pendingSwitch) {
+    const all = typeof ctx.allSwitches === 'function' ? ctx.allSwitches() : [];
+    const item = all.find((x) => x.id === sw.pendingSwitch);
+    out.push(h.note(`正在写入：${item ? item.label : sw.pendingSwitch}…`));
+  }
+  if (sw.lastFeedback && sw.lastFeedback.text) {
+    const kind = sw.lastFeedback.kind === 'err' ? 'err' : sw.lastFeedback.kind === 'ok' ? 'ok' : '';
+    out.push(h.note(sw.lastFeedback.text, kind, 'switch-feedback'));
+  }
+  return out.join('');
+}
+
+function profileSwitcher(ctx) {
+  const h = ctx.h;
+  const state = ctx.state;
+  const profile = profileOf(state);
+  const busy = switchBusy(state);
+  const disabled = state.connection.status === 'ready' && busy;
+  const buttons = SWITCH_PROFILES.map((p) =>
+    h.btn({
+      label: p.title,
+      kind: profile === p.id ? 'primary' : 'secondary',
+      testid: `switch-profile-${p.id}`,
+      action: 'set-profile',
+      disabled,
+      extra: `data-profile="${p.id}" aria-pressed="${profile === p.id ? 'true' : 'false'}"`,
+    }),
+  ).join('');
+  const hint =
+    profile === 'localClone'
+      ? '当前：标准固件开关。0x20 / 0x40 / 0x80 及扩展位与 V3固件方案不同；高级项按盒子固件报告的能力开放。'
+      : '当前：V3固件开关。EAP 与召唤解锁为实验性功能，按盒子实际回读显示。';
+  return `<div class="stack"><div class="btn-row" role="group" aria-label="开关方案">${buttons}</div><p class="muted">${h.esc(
+    hint,
+  )}</p></div>`;
+}
+
+function allOffConfirmMessage(profile) {
+  return profile === 'localClone'
+    ? '将写入已识别的功能开关并逐项回读确认；绿灯续行、高速自动暂停与转向灯拨杆类型保持原状态。结果以盒子回读为准。'
+    : '将写入已识别的功能开关并逐项回读确认；绿灯续行与高速自动暂停保持原状态。结果以盒子回读为准。';
+}
+
+function switchConfirmCard(ctx, canBulk) {
+  const h = ctx.h;
+  const pending = ctx.state.ui.switchConfirm;
+  if (!pending) return '';
+  return h.card({
+    title: pending.title || '确认开启该开关？',
+    testid: 'switch-confirm-card',
+    body: `<p class="muted">${h.esc(pending.message || '')}</p>
+      <div class="btn-row">${h.btn({
+        label: '确认开启',
+        kind: 'danger',
+        testid: 'switch-confirm-ok',
+        action: 'switch-confirm-ok',
+        disabled: !canBulk,
+      })}${h.btn({
+        label: '取消',
+        testid: 'switch-confirm-cancel',
+        action: 'switch-confirm-cancel',
+      })}</div>`,
+  });
+}
+
+function headerCard(ctx, ready) {
+  const h = ctx.h;
+  const state = ctx.state;
+  const sw = state.switches;
+  const profile = profileOf(state);
+  const badge = stateBadge(h, state);
+  const busy = switchBusy(state);
+  const canBulk = ready && recognizedSwitchMask(state) !== 0 && !busy;
+
+  const meta = ready
+    ? `<div class="grid">${h.kv('通道', CHANNEL_LABELS[sw.channel] || '未知')}${h.kv(
+        '开关方案',
+        profileTitle(profile),
+      )}</div>`
+    : '';
+
+  const allOffConfirm = state.ui.allOffConfirm
+    ? h.card({
+        title: '确认关闭全部功能开关？',
+        testid: 'switch-all-off-confirm-card',
+        body: `<p class="muted">${h.esc(allOffConfirmMessage(profile))}</p>
+          <div class="btn-row">${h.btn({
+            label: '全部关闭',
+            kind: 'danger',
+            testid: 'switch-all-off-confirm',
+            action: 'all-off-confirm',
+            disabled: !canBulk,
+          })}${h.btn({
+            label: '取消',
+            testid: 'switch-all-off-cancel',
+            action: 'all-off-cancel',
+          })}</div>`,
+      })
+    : '';
+
+  const body = [
+    `<div class="btn-row">${badge}</div>`,
+    meta,
+    `<p class="muted">小特盒子原有功能不受影响；不同车型及车机软件版本可能存在差异，不保证所有车辆的功能均可用。</p>`,
+    profileSwitcher(ctx),
+    `<div class="btn-row">${h.btn({
+      label: sw.isReading ? '正在读取…' : '读取当前开关',
+      kind: 'primary',
+      testid: 'switch-state-refresh',
+      action: 'refresh',
+      disabled: !ready || busy,
+    })}${h.btn({
+      label: sw.allOffBusy ? '正在关闭…' : '全部关闭',
+      kind: 'danger',
+      testid: 'switch-all-off',
+      action: 'all-off-request',
+      disabled: !canBulk,
+    })}</div>`,
+    `<p class="muted">读取状态后再调整开关；写入结果以小特盒子回读为准。</p>`,
+    busyNotes(ctx),
+    allOffConfirm,
+    switchConfirmCard(ctx, canBulk),
+  ].join('');
+
+  return h.card({ title: '辅助功能开关', testid: 'switches.header-card', body });
+}
+
+function groupCard(ctx, group, ready) {
+  const rows = [switchRowHtml(ctx, group.main, ready)];
+  if (group.additions && group.additions.length) {
+    rows.push(...group.additions.map((item) => switchRowHtml(ctx, item, ready)));
+    rows.push(`<p class="muted">附加设置分别保存，切换时仅修改当前项。</p>`);
+  }
+  return ctx.h.card({
+    title: GROUP_TITLES[group.id] || group.id,
+    testid: `switch-card-${group.id}`,
+    body: rows.join(''),
+  });
+}
+
+function extraCard(ctx, ready) {
+  const h = ctx.h;
+  const profile = profileOf(ctx.state);
+  const rows = [];
+  if (profile === 'localClone') {
+    const groups = ctx.localSwitchGroups || [];
+    for (const g of groups) {
+      rows.push(switchRowHtml(ctx, g.main, ready));
+      for (const item of g.additions || []) rows.push(switchRowHtml(ctx, item, ready));
+    }
+    return h.card({
+      title: '标准固件高级功能',
+      testid: 'switch-card-extra',
+      body: rows.join(''),
+    });
+  }
+  const items = ctx.additionalSwitches || [];
+  for (const item of items) rows.push(switchRowHtml(ctx, item, ready));
+  return h.card({
+    title: 'V3固件高级功能',
+    testid: 'switch-card-extra',
+    body: rows.join(''),
+  });
+}
+
+export function render(ctx) {
+  const h = ctx.h;
+  const ready = isReady(ctx.state);
+  const profile = profileOf(ctx.state);
+  const parts = [];
+
+  parts.push(`<div class="panel" data-testid="switches.content">`);
+  if (!ready) parts.push(h.note('请先在「连接」里连上盒子', 'warn'));
+  parts.push(headerCard(ctx, ready));
+  parts.push(...ctx.switchGroups.map((g) => groupCard(ctx, g, ready)));
+  parts.push(extraCard(ctx, ready));
+  parts.push(
+    `<p class="muted">${
+      profile === 'localClone'
+        ? '标准固件高级开关是否生效，取决于当前盒子固件报告的能力与车辆条件；全部关闭会保留绿灯续行、高速自动暂停与转向灯拨杆类型。'
+        : '功能是否实际生效，取决于当前固件和车辆条件。状态已保存不代表已完成实车验证。'
+    }</p>`,
+    `</div>`,
+  );
+  return parts.join('\n');
+}
+
+export function bind(root, ctx) {
+  const act = ctx.act || {};
+  const onAction = (action, fn) => {
+    if (!root || !root.querySelectorAll) return;
+    for (const el of root.querySelectorAll(`[data-action="${action}"]`)) {
+      el.addEventListener('click', () => {
+        if (el.disabled) return;
+        fn(el);
+      });
+    }
+  };
+
+  for (const el of root.querySelectorAll('[data-switch-id]')) {
+    el.addEventListener('click', () => {
+      if (el.disabled) return;
+      if (typeof act.toggleSwitch !== 'function') return;
+      const next = el.getAttribute('aria-checked') !== 'true';
+      act.toggleSwitch(el.dataset.switchId, next);
+    });
+  }
+
+  onAction('set-profile', (el) => act.setSwitchProfile && act.setSwitchProfile(el.dataset.profile));
+  onAction('refresh', () => act.refreshSwitches && act.refreshSwitches());
+  onAction('all-off-request', () => act.requestAllOff && act.requestAllOff());
+  onAction('all-off-confirm', () => act.allOff && act.allOff());
+  onAction('all-off-cancel', () => act.cancelAllOff && act.cancelAllOff());
+  onAction('switch-confirm-ok', () => act.confirmToggleSwitch && act.confirmToggleSwitch());
+  onAction('switch-confirm-cancel', () => act.cancelToggleSwitch && act.cancelToggleSwitch());
+}
