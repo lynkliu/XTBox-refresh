@@ -4,15 +4,16 @@ README 顶部与「界面一览」用的 5 张图，全部取自真实运行，�
 
 | 文件 | 界面 | 来源 |
 | --- | --- | --- |
-| `01-连接.jpg` | 连接页 | run 50449897148 · `firmware-default-tab-连接` |
-| `02-开关.jpg` | 开关页 | run 50449897148 · `firmware-default-switch-header-and-actions` |
-| `03-固件.jpg` | 固件页 | run 50449897148 · `firmware-default-firmware-final` |
-| `04-诊断.jpg` | 诊断页 | run 50449897148 · `firmware-default-diagnostics-log-summary` |
-| `05-刷写预检.jpg` | 预检与固件说明浮层 | run 50449897148 · `firmware-default-popup-preflight` |
+| `01-连接.jpg` | 连接页 | run 50756921104 · `firmware-default-tab-连接` |
+| `02-开关.jpg` | 开关页（磁贴网格） | run 50756921104 · `firmware-default-switch-default-standard-firmware` |
+| `03-固件.jpg` | 固件页 | run 50756921104 · `firmware-default-firmware-final` |
+| `04-诊断.jpg` | 诊断页 | run 50756921104 · `firmware-default-diagnostics-log-summary` |
+| `05-刷写预检.jpg` | 预检与固件说明浮层 | run 50756921104 · `firmware-default-popup-preflight` |
 
-全部五张于 v2.0.26.3 出包时整批重取，跑的是同一次构建的同一批附件，不混用不同 run 的图。
-这轮 `02` 反映「全部关闭」按钮已与「读取当前开关」等宽；`04` 的诊断页「扩展诊断」默认折叠；
-`05` 使用解锁版固件的完整长说明，展示预检与说明全文。其余界面结构未变，整批重取是为了与同一 run 的状态栏时间一致。
+全部五张于 v2.0 (26) 出包时整批重取，跑的是同一次构建的同一批附件，不混用不同 run 的图。
+这轮换的是 P4 固件 dashboard 的暖中性色板（底 `#f3f3f1`、墨 `#171717`、主色 `#3478f6`），
+连接页主卡改成深色英雄面板，开关页改成 2×N 磁贴网格（`02` 这张专门改成滚到磁贴区的那一帧，
+旧图只拍到页头卡，看不出网格）。`05` 使用解锁版固件的完整长说明，展示预检与说明全文。
 
 ## 生成方式
 

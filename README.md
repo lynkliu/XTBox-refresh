@@ -28,7 +28,7 @@ SwiftUI 原生界面 · 低功耗蓝牙读写 · OTA 刷写 · 可自行编译�
   <img src="docs/assets/screenshots/04-诊断.jpg" width="23%" alt="诊断">
 </p>
 
-<p align="center"><sub>连接 · 开关 · 固件 · 诊断 —— iPhone 13 Pro Max / iOS 18.5 模拟器实拍，取自 <a href="https://github.com/yige5d/XTBox-refresh/actions/runs/50449897148">run 50449897148</a></sub></p>
+<p align="center"><sub>连接 · 开关 · 固件 · 诊断 —— iPhone 13 Pro Max / iOS 18.5 模拟器实拍，取自 <a href="https://github.com/yige5d/XTBox-refresh/actions/runs/50756921104">run 50756921104</a></sub></p>
 
 ---
 
