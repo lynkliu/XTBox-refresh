@@ -114,6 +114,9 @@ final class XiaoteBoxEngine: ObservableObject {
     @Published var isVr4 = false
     @Published var channel: Channel = .none
 
+    /// 车辆实时数据：盒子上电推送，界面「总览」页读它。
+    @Published var telemetry = XTTelemetry()
+
     @Published var flags: UInt8 = 0
     @Published var intentFlags: UInt8 = 0
     /// 标准固件方案（本地克隆）的扩展状态字节（flags2）；V3 固件方案保持 0。
@@ -247,6 +250,23 @@ final class XiaoteBoxEngine: ObservableObject {
 
         ble.$withoutResponseBackpressureCount
             .assign(to: &$writeBackpressure)
+
+        // 车辆数据：盒子主动推的帧全部先落到 telemetry，界面只读这一份
+        ble.inboundFrames
+            .sink { [weak self] frame in
+                guard let self else { return }
+                self.telemetry.apply(cmd: frame.cmd, sub: frame.sub, payload: frame.payload)
+            }
+            .store(in: &bag)
+
+        // 断开后清空，别让界面一直停在最后一帧的数字上
+        ble.$state
+            .removeDuplicates()
+            .sink { [weak self] state in
+                guard let self else { return }
+                if state != .ready { self.telemetry.reset() }
+            }
+            .store(in: &bag)
     }
 
     var readRequestID: UUID?

@@ -140,6 +140,10 @@ final class XiaoteBoxBLE: NSObject, ObservableObject {
     @Published private(set) var firmwareVersion: String = ""
     @Published private(set) var maxWriteLength: Int = 20
     @Published private(set) var logStore = XTLogStore()
+
+    /// 所有收到的合法帧都从这里往下传：业务层（引擎）据此更新车辆数据。
+    /// 蓝牙层只搬运，不判断哪个 cmd 有用。
+    let inboundFrames = PassthroughSubject<XTInboundFrame, Never>()
     /// 保留旧调用入口；详细数据与中文关键事件在 logStore 中独立保存。
     var logLines: [String] { logStore.diagnosticLines }
     @Published private(set) var dangerSeenCount: Int = 0
@@ -578,6 +582,8 @@ final class XiaoteBoxBLE: NSObject, ObservableObject {
             log("RX \(frame.map { String(format: "%02X", $0) }.joined(separator: " "))")
             // 接收帧交给调用方按页帧 / ACK / 授权应答协议解码。
             resolve(cmd: ins.cmd, sub: ins.sub, payload: ins.gateBytes)
+            // 同一帧再广播一份给业务层：车辆数据（0xA0/0xA1/0xA3/0xA6/0xA7）走这条线
+            inboundFrames.send(XTInboundFrame(cmd: ins.cmd, sub: ins.sub, payload: ins.gateBytes))
         }
     }
 }

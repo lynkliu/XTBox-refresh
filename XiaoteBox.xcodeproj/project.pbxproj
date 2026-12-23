@@ -30,6 +30,9 @@
 		CC00000000000000000000C5 /* ContentView+Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000106 /* ContentView+Sheets.swift */; };
 		CC00000000000000000000C6 /* ContentView+Switches.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000107 /* ContentView+Switches.swift */; };
 		D10000000000000000000004 /* firmware_popup_ui_tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10000000000000000000002 /* firmware_popup_ui_tests.swift */; };
+		CC00000000000000000000C7 /* XTTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000108 /* XTTelemetry.swift */; };
+		CC00000000000000000000C8 /* ContentView+Overview.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000109 /* ContentView+Overview.swift */; };
+		CC00000000000000000000C9 /* car.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BB000000000000000000010A /* car.jpg */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +72,9 @@
 		BB0000000000000000000107 /* ContentView+Switches.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+Switches.swift"; sourceTree = "<group>"; };
 		D10000000000000000000002 /* firmware_popup_ui_tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = firmware_popup_ui_tests.swift; sourceTree = "<group>"; };
 		D10000000000000000000003 /* XiaoteBoxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = XiaoteBoxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000108 /* XTTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XTTelemetry.swift; sourceTree = "<group>"; };
+		BB0000000000000000000109 /* ContentView+Overview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView+Overview.swift"; sourceTree = "<group>"; };
+		BB000000000000000000010A /* car.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = car.jpg; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,6 +143,7 @@
 				BB00000000000000000000FE /* XiaoteBoxEngine+Switch.swift */,
 				BB00000000000000000000FF /* XiaoteBoxEngine+OTA.swift */,
 				BB0000000000000000000100 /* XiaoteBoxEngine+Firmware.swift */,
+				BB0000000000000000000108 /* XTTelemetry.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -154,6 +161,7 @@
 				BB0000000000000000000105 /* ContentView+RuntimeLogs.swift */,
 				BB0000000000000000000106 /* ContentView+Sheets.swift */,
 				BB0000000000000000000107 /* ContentView+Switches.swift */,
+				BB0000000000000000000109 /* ContentView+Overview.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -163,6 +171,7 @@
 			children = (
 				BB00000000000000000000F8 /* Assets.xcassets */,
 				BB00000000000000000000FB /* Firmware */,
+				BB000000000000000000010A /* car.jpg */,
 				BB00000000000000000000F9 /* Info.plist */,
 			);
 			path = Resources;
@@ -255,6 +264,7 @@
 			files = (
 				CC00000000000000000000B8 /* Assets.xcassets in Resources */,
 				CC00000000000000000000BA /* Firmware in Resources */,
+				CC00000000000000000000C9 /* car.jpg in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -291,6 +301,8 @@
 				CC00000000000000000000C4 /* ContentView+RuntimeLogs.swift in Sources */,
 				CC00000000000000000000C5 /* ContentView+Sheets.swift in Sources */,
 				CC00000000000000000000C6 /* ContentView+Switches.swift in Sources */,
+				CC00000000000000000000C7 /* XTTelemetry.swift in Sources */,
+				CC00000000000000000000C8 /* ContentView+Overview.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

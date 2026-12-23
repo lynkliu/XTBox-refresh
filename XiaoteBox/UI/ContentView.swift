@@ -27,10 +27,11 @@ import UIKit
 
 struct ContentView: View {
     enum DockTab: String, CaseIterable, Identifiable {
-        case link, firmware, switches, log
+        case overview, link, firmware, switches, log
         var id: String { rawValue }
         var title: String {
             switch self {
+            case .overview: return "总览"
             case .link: return "连接"
             case .firmware: return "固件"
             case .switches: return "开关"
@@ -39,6 +40,7 @@ struct ContentView: View {
         }
         var icon: String {
             switch self {
+            case .overview: return "car.fill"
             case .link: return "dot.radiowaves.left.and.right"
             case .firmware: return "arrow.down.circle.fill"
             case .switches: return "switch.2"
@@ -202,10 +204,11 @@ struct ContentView: View {
         }
     }
 
-    init(initialTab: DockTab = .link) { _tab = State(initialValue: initialTab) }
+    init(initialTab: DockTab = .overview) { _tab = State(initialValue: initialTab) }
 
     var body: some View {
         TabView(selection: $tab) {
+            page(.overview) { overviewSection }.tabItem { Label("总览", systemImage: DockTab.overview.icon) }.tag(DockTab.overview)
             page(.link) { linkSection }.tabItem { Label("连接", systemImage: DockTab.link.icon) }.tag(DockTab.link)
             page(.firmware) { firmwareSection }.tabItem { Label("固件", systemImage: DockTab.firmware.icon) }.tag(DockTab.firmware)
             page(.switches) { switchesSection }.tabItem { Label("开关", systemImage: DockTab.switches.icon) }.tag(DockTab.switches)
