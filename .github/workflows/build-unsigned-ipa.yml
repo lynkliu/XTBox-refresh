@@ -45,7 +45,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # arm64 runner（macos-15）在免费额度下长期排不到机器（15 分钟拿不到即判失败），
+    # 改用同代 Intel runner：编 iOS 产物无差别，队列宽松得多。
+    runs-on: macos-15-intel
     timeout-minutes: 60
     # 只读：构建过程不需要写权限。发版走本地 scripts/publish-release.py（人工核对 size / sha256
     # 后才发），工作流里没有任何写权限——push / PR / 月度哨兵 / 手动 dispatch 都拿不到写 token。
