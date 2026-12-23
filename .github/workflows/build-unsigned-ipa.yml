@@ -130,6 +130,7 @@ jobs:
           mkdir -p check/regressions
           xcrun swiftc -swift-version 5 -parse-as-library \
             XiaoteBox/Core/XiaoteBoxCore.swift \
+            XiaoteBox/Core/XTTelemetry.swift \
             XiaoteBox/Core/XTFirmwareCatalog.swift \
             XiaoteBox/Core/XiaoteBoxEngine.swift \
             XiaoteBox/Core/XiaoteBoxEngine+Read.swift \
@@ -141,6 +142,7 @@ jobs:
           check/regressions/switch-sync | tee check/regressions/switch-sync.log
           xcrun swiftc -swift-version 5 -parse-as-library \
             XiaoteBox/Core/XiaoteBoxCore.swift \
+            XiaoteBox/Core/XTTelemetry.swift \
             XiaoteBox/Core/XTDeviceLog.swift \
             XiaoteBox/Core/XiaoteBoxBLE.swift \
             tools/ble_reply_regression.swift \

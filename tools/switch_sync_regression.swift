@@ -61,6 +61,9 @@ final class XiaoteBoxBLE: ObservableObject {
     let flashClock = FlashTestClock()
     var reconnectAttempts = 0
     var userDisconnected = false
+    /// 与真实 XiaoteBoxBLE 同名：引擎订阅它把车况帧喂给 telemetry。
+    /// 回归用例不发帧，这里只需要存在。
+    let inboundFrames = PassthroughSubject<XTInboundFrame, Never>()
     @Published var dangerBlockedCount = 0
     @Published var checksumMismatchCount = 0
     /// 与真实 XiaoteBoxBLE 同名：引擎会订阅它转发「写缓冲区未排空」次数。
