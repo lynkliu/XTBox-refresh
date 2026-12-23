@@ -47,7 +47,13 @@ jobs:
   build:
     # arm64 runner（macos-15）在免费额度下长期排不到机器（15 分钟拿不到即判失败），
     # 改用同代 Intel runner：编 iOS 产物无差别，队列宽松得多。
-    runs-on: macos-15-intel
+    # 免费 macOS runner 容量紧张：只投一个标签，常常 15 分钟排不到机器就被判失败。
+    # 同时投 arm64 与 Intel 两个池子，谁先拿到机器谁出包。
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     # 只读：构建过程不需要写权限。发版走本地 scripts/publish-release.py（人工核对 size / sha256
     # 后才发），工作流里没有任何写权限——push / PR / 月度哨兵 / 手动 dispatch 都拿不到写 token。
@@ -435,7 +441,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: ${{ !cancelled() && steps.verify_binary.outcome == 'success' && steps.verify_firmware.outcome == 'success' }}
         with:
-          name: xiaote-box-${{ steps.version.outputs.short }}-unsigned-ipa
+          name: xiaote-box-${{ steps.version.outputs.short }}-unsigned-ipa-${{ matrix.runner }}
           path: ${{ steps.version.outputs.ipa }}
           retention-days: 30
 
